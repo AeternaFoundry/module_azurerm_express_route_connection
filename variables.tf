@@ -40,6 +40,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.express_route_connections : (
+        can(regex("^([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9_.-]{0,78}[a-zA-Z0-9_])$", v.name))
+      )
+    ])
+    error_message = "[from validate.ExpressRouteConnectionName: must match ^([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9_.-]{0,78}[a-zA-Z0-9_])$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_connections : (
         v.authorization_key == null || (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.authorization_key)))
       )
     ])
@@ -61,6 +69,6 @@ EOT
     ])
     error_message = "must be between 0 and 32000"
   }
-  # Note: 13 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
