@@ -59,10 +59,50 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.express_route_connections : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.express_route_circuit_peering_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_connections : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.express_route_gateway_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_connections : (
         v.authorization_key == null || (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.authorization_key)))
       )
     ])
     error_message = "must be a valid UUID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_connections : (
+        v.routing == null || (v.routing.inbound_route_map_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.routing.inbound_route_map_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_connections : (
+        v.routing == null || (v.routing.outbound_route_map_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.routing.outbound_route_map_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_connections : (
+        v.routing == null || (v.routing.associated_route_table_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.routing.associated_route_table_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -75,11 +115,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.express_route_connections : (
+        v.routing == null || (v.routing.propagated_route_table == null || (v.routing.propagated_route_table.route_table_ids == null || (alltrue([for x in v.routing.propagated_route_table.route_table_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_connections : (
         v.routing_weight == null || (v.routing_weight >= 0 && v.routing_weight <= 32000)
       )
     ])
     error_message = "must be between 0 and 32000"
   }
-  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
